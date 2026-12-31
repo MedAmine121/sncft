@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Banlieue de Tunis — Next 5 Trains (Hiver 2026–2027)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <header class="hero">
+      <div class="hero-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 32" width="44" height="29" fill="none">
+            <rect x="2" y="4" width="44" height="24" rx="6" stroke="currentColor" stroke-width="2.5"/>
+            <path d="M10 12h28M10 20h18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="36" cy="20" r="2.2" fill="currentColor"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="eyebrow">SNCFT &bull; Banlieue Sud de Tunis</div>
+          <h1>Next Trains Finder</h1>
+        </div>
+      </div>
+      <div class="hero-meta">
+        <div class="meta-pill" id="validity-badge">Hiver 2026–2027 &bull; 01 Sep 2026 – 30 Jun 2027</div>
+        <div class="hero-ar" dir="rtl" lang="ar">أوقات قطارات أحواز تونس</div>
+        <button type="button" id="toggle-table-btn" class="hero-table-btn" aria-expanded="false" aria-controls="full-table-section">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="16" rx="2" />
+            <path d="M3 10h18M9 10v10" />
+          </svg>
+          <span>Show table</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- Fallback loader shown only if $.getJSON fails (e.g. file:// CORS) -->
+      <section id="load-fallback" class="card fallback-card hidden" role="alert">
+        <h2>Load timetable JSON file</h2>
+        <p id="load-error-msg">
+          Could not automatically load <code>banlieue_tunis_hiver_2026_2027.json</code>.
+          Open this page through a local HTTP server (for example <code>python -m http.server</code>) or select the JSON file manually below.
+        </p>
+        <label class="file-btn">
+          <span>Choose JSON file</span>
+          <input type="file" id="json-file-input" accept=".json,application/json" />
+        </label>
+      </section>
+
+      <!-- Full Timetable (hidden by default) -->
+      <section id="full-table-section" class="card full-table-card hidden" aria-label="Full timetable">
+        <div class="full-table-header">
+          <div>
+            <h2>Full Timetable</h2>
+            <p class="full-table-sub">All 18 stations &bull; intended times shown (* = corrected poster typo; — = does not stop)</p>
+          </div>
+          <div class="dir-tabs" role="tablist" aria-label="Timetable direction">
+            <button type="button" class="dir-tab active" data-dir="erriadh_to_tunis" role="tab" aria-selected="true">Erriadh → Tunis</button>
+            <button type="button" class="dir-tab" data-dir="tunis_to_erriadh" role="tab" aria-selected="false">Tunis → Erriadh</button>
+          </div>
+        </div>
+
+        <div class="table-filter-bar" id="table-filter-bar">
+          <button type="button" class="filter-pill active" data-code="ALL">All</button>
+          <button type="button" class="filter-pill" data-code="-">Daily (-)</button>
+          <button type="button" class="filter-pill" data-code="A">Type A</button>
+          <button type="button" class="filter-pill" data-code="B">Holiday/Sun (B)</button>
+          <button type="button" class="filter-pill" data-code="C">Mon–Fri (C)</button>
+          <button type="button" class="filter-pill" data-code="D">Excl. Sat (D)</button>
+          <span class="table-count" id="table-count"></span>
+        </div>
+
+        <div class="table-scroll">
+          <table class="timetable-grid" id="full-timetable">
+            <thead></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Search Card -->
+      <section class="card search-card" aria-label="Journey search">
+        <div class="stations-row">
+          <div class="field-group">
+            <label for="origin-select">Starting station <span class="label-ar" dir="rtl">محطة الانطلاق</span></label>
+            <select id="origin-select" disabled>
+              <option>Loading stations…</option>
+            </select>
+          </div>
+
+          <button type="button" id="swap-btn" class="swap-btn" title="Swap starting and ending stations" aria-label="Swap starting and ending stations">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7 16V4m0 0L3 8m4-4l4 4" />
+              <path d="M17 8v12m0 0l4-4m-4 4l-4-4" />
+            </svg>
+          </button>
+
+          <div class="field-group">
+            <label for="dest-select">Destination station <span class="label-ar" dir="rtl">محطة الوصول</span></label>
+            <select id="dest-select" disabled>
+              <option>Loading stations…</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="controls-divider"></div>
+
+        <div class="options-row">
+          <label class="check-control" for="use-current-time">
+            <input type="checkbox" id="use-current-time" checked />
+            <span class="check-box" aria-hidden="true"></span>
+            <span class="check-label">Use current date &amp; time</span>
+          </label>
+
+          <div id="custom-datetime-wrap" class="datetime-wrap hidden">
+            <label for="custom-datetime" class="sr-only">Choose date and time</label>
+            <input type="datetime-local" id="custom-datetime" />
+          </div>
+
+          <label class="check-control holiday-toggle" for="is-holiday">
+            <input type="checkbox" id="is-holiday" />
+            <span class="check-box" aria-hidden="true"></span>
+            <span class="check-label" id="holiday-label">Public holiday</span>
+          </label>
+        </div>
+
+        <div id="context-bar" class="context-bar">
+          <span id="direction-chip" class="chip chip-direction">—</span>
+          <span id="clock-chip" class="chip chip-clock">—</span>
+          <span id="daytype-chip" class="chip chip-daytype">—</span>
+          <span id="holiday-note" class="holiday-note hidden"></span>
+        </div>
+      </section>
+
+      <!-- Results -->
+      <section class="results-section" aria-live="polite">
+        <div class="results-header">
+          <h2>Next 5 Trains</h2>
+          <span id="results-subtitle" class="results-subtitle">Loading timetable…</span>
+        </div>
+
+        <div id="results-container" class="results-list">
+          <div class="card empty-state">Loading schedule data…</div>
+        </div>
+      </section>
+
+      <!-- Legend -->
+      <section class="card legend-card" aria-label="Service type legend">
+        <h3>Service types &amp; holiday rules</h3>
+        <div class="legend-grid" id="legend-grid"></div>
+        <p class="legend-footnote">
+          Trains marked <code>-</code> (non-stopping) at either your starting or ending station are automatically skipped.
+          Known misprints from the original SNCFT poster are automatically replaced with the intended times and marked with a subtle <strong>corrected</strong> note where relevant.
+          Fixed Tunisian public holidays are detected automatically; toggle <strong>Public holiday</strong> manually for movable lunar holidays (Eid, Mouled, Ras El Am).
+        </p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span id="footer-meta">SNCFT &bull; Horaires Hiver 2026–2027</span>
+      <span>Built with HTML, CSS, JavaScript &amp; jQuery</span>
+    </footer>
+  </div>
+
+  <script src="vendor/jquery-3.7.1.min.js"></script>
+  <script src="banlieue_tunis_hiver_2026_2027.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
